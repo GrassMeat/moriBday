@@ -13,7 +13,7 @@
 
 <body>
   <!-- Hidden Background Music -->
-  <audio id="bg-music" src="music/omnichord.mp3" autoplay loop hidden></audio>
+  <audio id="bg-music" src="music/omnichord.mp3" autoplay loop muted hidden></audio>
 
   <div class="container">
     <div class="one">
@@ -134,14 +134,22 @@
 <script type="application/javascript" src="script/main.js"></script>
 
 <script>
-  // Ensure autoplay works across browsers
-  window.addEventListener('load', () => {
-    const music = document.getElementById('bg-music');
-    music.play().catch(() => {
-      console.log('Autoplay blocked. Waiting for user interaction.');
-      document.body.addEventListener('click', () => {
-        music.play();
-      }, { once: true });
+  // Fade in the audio after page load
+  window.addEventListener("load", () => {
+    const music = document.getElementById("bg-music");
+    music.volume = 0;
+    music.play().then(() => {
+      let vol = 0;
+      const fade = setInterval(() => {
+        if (vol < 1) {
+          vol += 0.05;
+          music.volume = vol;
+        } else {
+          clearInterval(fade);
+        }
+      }, 20); // fade in over ~4 seconds
+    }).catch(err => {
+      console.log("Autoplay blocked in this browser:", err);
     });
   });
 </script>
